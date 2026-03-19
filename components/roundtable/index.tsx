@@ -74,6 +74,9 @@ interface RoundtableProps {
   readonly onPrevSlide?: () => void;
   readonly onNextSlide?: () => void;
   readonly onWhiteboardClose?: () => void;
+  readonly isPresenting?: boolean;
+  readonly onTogglePresentation?: () => void;
+  readonly onPresentationInteractionChange?: (active: boolean) => void;
 }
 
 const DEFAULT_TEACHER_AVATAR = '/avatars/teacher.png';
@@ -131,6 +134,9 @@ export function Roundtable({
   onPrevSlide,
   onNextSlide,
   onWhiteboardClose,
+  isPresenting,
+  onTogglePresentation,
+  onPresentationInteractionChange,
 }: RoundtableProps) {
   const { t } = useI18n();
   const ttsMuted = useSettingsStore((s) => s.ttsMuted);
@@ -308,6 +314,18 @@ export function Roundtable({
     }
   };
 
+  const isPresentationInteractionActive = isInputOpen || isVoiceOpen || isRecording || isProcessing;
+
+  useEffect(() => {
+    onPresentationInteractionChange?.(isPresentationInteractionActive);
+
+    return () => {
+      if (isPresentationInteractionActive) {
+        onPresentationInteractionChange?.(false);
+      }
+    };
+  }, [isPresentationInteractionActive, onPresentationInteractionChange]);
+
   // Determine active speaking state and bubble ownership
   // Check if current speaker is a student agent (not teacher)
   const speakingStudent = speakingAgentId
@@ -410,6 +428,8 @@ export function Roundtable({
         onNextSlide={onNextSlide ?? (() => {})}
         onPlayPause={onPlayPause ?? (() => {})}
         onWhiteboardClose={onWhiteboardClose ?? (() => {})}
+        isPresenting={isPresenting}
+        onTogglePresentation={onTogglePresentation}
         showStopDiscussion={showStopButton}
         onStopDiscussion={onStopDiscussion}
         ttsEnabled={ttsEnabled}
