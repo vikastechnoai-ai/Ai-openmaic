@@ -741,13 +741,7 @@ export function Stage({
 
     return (
       target.closest(
-        [
-          'input',
-          'textarea',
-          'select',
-          '[role="slider"]',
-          'input[type="range"]',
-        ].join(', '),
+        ['input', 'textarea', 'select', '[role="slider"]', 'input[type="range"]'].join(', '),
       ) !== null
     );
   }, []);
