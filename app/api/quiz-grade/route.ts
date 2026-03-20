@@ -10,6 +10,7 @@ import { callLLM } from '@/lib/ai/llm';
 import { createLogger } from '@/lib/logger';
 import { apiError, apiSuccess } from '@/lib/server/api-response';
 import { resolveModelFromHeaders } from '@/lib/server/resolve-model';
+import { parseFirstJsonObject } from '@/lib/server/json-parser';
 const log = createLogger('Quiz Grade');
 
 interface GradeRequest {
@@ -38,12 +39,17 @@ export async function POST(req: NextRequest) {
     const { model: languageModel } = resolveModelFromHeaders(req);
 
     const isZh = language === 'zh-CN';
+    const isHi = language === 'hi-IN';
 
     const systemPrompt = isZh
       ? `你是一位专业的教育评估专家。请根据题目和学生答案进行评分并给出简短评语。
 必须以如下 JSON 格式回复（不要包含其他内容）：
 {"score": <0到${points}的整数>, "comment": "<一两句评语>"}`
-      : `You are a professional educational assessor. Grade the student's answer and provide brief feedback.
+      : isHi
+        ? `आप एक अनुभवी educational assessor हैं। प्रश्न और छात्र के उत्तर के आधार पर score दें और छोटा feedback दें।
+केवल इसी JSON format में उत्तर दें:
+{"score": <0 से ${points} तक integer>, "comment": "<एक या दो वाक्यों का feedback>"}`
+        : `You are a professional educational assessor. Grade the student's answer and provide brief feedback.
 You must reply in the following JSON format only (no other content):
 {"score": <integer from 0 to ${points}>, "comment": "<one or two sentences of feedback>"}`;
 
@@ -51,7 +57,11 @@ You must reply in the following JSON format only (no other content):
       ? `题目：${question}
 满分：${points}分
 ${commentPrompt ? `评分要点：${commentPrompt}\n` : ''}学生答案：${userAnswer}`
-      : `Question: ${question}
+      : isHi
+        ? `प्रश्न: ${question}
+पूर्ण अंक: ${points}
+${commentPrompt ? `ग्रेडिंग गाइडेंस: ${commentPrompt}\n` : ''}छात्र का उत्तर: ${userAnswer}`
+        : `Question: ${question}
 Full marks: ${points} points
 ${commentPrompt ? `Grading guidance: ${commentPrompt}\n` : ''}Student answer: ${userAnswer}`;
 
@@ -66,28 +76,24 @@ ${commentPrompt ? `Grading guidance: ${commentPrompt}\n` : ''}Student answer: ${
 
     // Parse the LLM response as JSON
     const text = result.text.trim();
-    let gradeResult: GradeResponse;
-
     try {
-      // Try to extract JSON from the response
-      const jsonMatch = text.match(/\{[\s\S]*\}/);
-      if (!jsonMatch) throw new Error('No JSON found');
-      const parsed = JSON.parse(jsonMatch[0]);
-      gradeResult = {
+      const parsed = parseFirstJsonObject<Record<string, unknown>>(text);
+      const gradeResult: GradeResponse = {
         score: Math.max(0, Math.min(points, Math.round(Number(parsed.score)))),
         comment: String(parsed.comment || ''),
       };
+      return apiSuccess({ ...gradeResult });
     } catch {
-      // Fallback: give partial credit with a generic comment
-      gradeResult = {
-        score: Math.round(points * 0.5),
-        comment: isZh
-          ? '已作答，请参考标准答案。'
-          : 'Answer received. Please refer to the standard answer.',
-      };
+      return apiError(
+        'INVALID_RESPONSE',
+        502,
+        isZh
+          ? '评分服务返回了无效数据。'
+          : isHi
+            ? 'ग्रेडिंग सेवा ने अमान्य डेटा लौटाया।'
+            : 'The grading service returned invalid data.',
+      );
     }
-
-    return apiSuccess({ ...gradeResult });
   } catch (error) {
     log.error('Error:', error);
     return apiError('INTERNAL_ERROR', 500, 'Failed to grade answer');

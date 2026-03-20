@@ -47,49 +47,13 @@ export const TTS_PROVIDERS: Record<TTSProviderId, TTSProviderConfig> = {
     defaultBaseUrl: 'https://api.openai.com/v1',
     icon: '/logos/openai.svg',
     voices: [
-      // Recommended voices (best quality)
-      {
-        id: 'marin',
-        name: 'Marin',
-        language: 'en',
-        gender: 'neutral',
-        description: 'voiceMarin',
-      },
-      {
-        id: 'cedar',
-        name: 'Cedar',
-        language: 'en',
-        gender: 'neutral',
-        description: 'voiceCedar',
-      },
-      // Standard voices (alphabetical)
+      // tts-1 supported voices
       {
         id: 'alloy',
         name: 'Alloy',
         language: 'en',
         gender: 'neutral',
         description: 'voiceAlloy',
-      },
-      {
-        id: 'ash',
-        name: 'Ash',
-        language: 'en',
-        gender: 'neutral',
-        description: 'voiceAsh',
-      },
-      {
-        id: 'ballad',
-        name: 'Ballad',
-        language: 'en',
-        gender: 'neutral',
-        description: 'voiceBallad',
-      },
-      {
-        id: 'coral',
-        name: 'Coral',
-        language: 'en',
-        gender: 'neutral',
-        description: 'voiceCoral',
       },
       {
         id: 'echo',
@@ -120,25 +84,11 @@ export const TTS_PROVIDERS: Record<TTSProviderId, TTSProviderConfig> = {
         description: 'voiceOnyx',
       },
       {
-        id: 'sage',
-        name: 'Sage',
-        language: 'en',
-        gender: 'neutral',
-        description: 'voiceSage',
-      },
-      {
         id: 'shimmer',
         name: 'Shimmer',
         language: 'en',
         gender: 'female',
         description: 'voiceShimmer',
-      },
-      {
-        id: 'verse',
-        name: 'Verse',
-        language: 'en',
-        gender: 'neutral',
-        description: 'voiceVerse',
       },
     ],
     supportedFormats: ['mp3', 'opus', 'aac', 'flac'],
@@ -606,6 +556,34 @@ export const TTS_PROVIDERS: Record<TTSProviderId, TTSProviderConfig> = {
     supportedFormats: ['mp3', 'wav', 'pcm'],
   },
 
+  'google-tts': {
+    id: 'google-tts',
+    name: 'Google Cloud TTS',
+    requiresApiKey: true,
+    defaultBaseUrl: 'https://texttospeech.googleapis.com/v1',
+    icon: '/logos/gemini.svg',
+    voices: [
+      {
+        id: 'hi-IN-Neural2-A',
+        name: 'Hindi Neural2-A',
+        language: 'hi-IN',
+        localeName: 'हिन्दी (भारत)',
+        gender: 'female',
+        description: 'voiceGoogleHindiNeural2A',
+      },
+      {
+        id: 'hi-IN-Wavenet-A',
+        name: 'Hindi Wavenet-A',
+        language: 'hi-IN',
+        localeName: 'हिन्दी (भारत)',
+        gender: 'female',
+        description: 'voiceGoogleHindiWavenetA',
+      },
+    ],
+    supportedFormats: ['mp3'],
+    speedRange: { min: 0.25, max: 4.0, default: 1.0 },
+  },
+
   'browser-native-tts': {
     id: 'browser-native-tts',
     name: '浏览器原生 (Web Speech API)',
@@ -833,6 +811,7 @@ export const DEFAULT_TTS_VOICES: Record<TTSProviderId, string> = {
   'azure-tts': 'zh-CN-XiaoxiaoNeural',
   'glm-tts': 'tongtong',
   'qwen-tts': 'Cherry',
+  'google-tts': 'hi-IN-Neural2-A',
   'browser-native-tts': 'default',
 };
 
