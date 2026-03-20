@@ -773,7 +773,6 @@ export function Stage({
         case 'Spacebar':
           event.preventDefault();
           handlePlayPause();
-          resetPresentationIdleTimer();
           break;
         default:
           break;

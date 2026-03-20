@@ -407,7 +407,12 @@ export function Roundtable({
   }, [playbackSpeed, setPlaybackSpeed]);
 
   return (
-    <div className="h-[192px] w-full flex flex-col relative z-10 border-t border-gray-100 dark:border-gray-800 bg-white/60 dark:bg-gray-800/60 backdrop-blur-md">
+    <div className={cn(
+      "h-[192px] w-full flex flex-col relative z-10 transition-all duration-300",
+      isPresenting && !controlsVisible
+        ? 'border-t border-transparent bg-transparent backdrop-blur-none'
+        : 'border-t border-gray-100 dark:border-gray-800 bg-white/60 dark:bg-gray-800/60 backdrop-blur-md',
+    )}>
       {/* ── Toolbar strip — merged from CanvasArea ── */}
       <div
         className={cn(
