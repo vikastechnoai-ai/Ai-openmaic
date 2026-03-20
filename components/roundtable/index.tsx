@@ -75,6 +75,7 @@ interface RoundtableProps {
   readonly onNextSlide?: () => void;
   readonly onWhiteboardClose?: () => void;
   readonly isPresenting?: boolean;
+  readonly controlsVisible?: boolean;
   readonly onTogglePresentation?: () => void;
   readonly onPresentationInteractionChange?: (active: boolean) => void;
 }
@@ -135,6 +136,7 @@ export function Roundtable({
   onNextSlide,
   onWhiteboardClose,
   isPresenting,
+  controlsVisible,
   onTogglePresentation,
   onPresentationInteractionChange,
 }: RoundtableProps) {
@@ -407,6 +409,12 @@ export function Roundtable({
   return (
     <div className="h-[192px] w-full flex flex-col relative z-10 border-t border-gray-100 dark:border-gray-800 bg-white/60 dark:bg-gray-800/60 backdrop-blur-md">
       {/* ── Toolbar strip — merged from CanvasArea ── */}
+      <div
+        className={cn(
+          'transition-opacity duration-300',
+          isPresenting && !controlsVisible && 'opacity-0 pointer-events-none',
+        )}
+      >
       <CanvasToolbar
         className="shrink-0 h-8 px-3 border-b border-gray-100/40 dark:border-gray-700/30"
         currentSceneIndex={currentSceneIndex}
@@ -442,11 +450,14 @@ export function Roundtable({
         playbackSpeed={playbackSpeed}
         onCycleSpeed={handleCycleSpeed}
       />
-
+      </div>
       {/* ── Interaction area — three-column layout ── */}
       <div className="flex-1 flex items-stretch min-h-0">
         {/* Left: Teacher identity */}
-        <div className="w-[90px] shrink-0 flex flex-col border-r border-gray-100/50 dark:border-gray-700/50 bg-white/40 dark:bg-gray-900/40 overflow-visible relative">
+        <div className={cn(
+          'w-[90px] shrink-0 flex flex-col border-r border-gray-100/50 dark:border-gray-700/50 bg-white/40 dark:bg-gray-900/40 overflow-visible relative transition-opacity duration-300',
+          isPresenting && !controlsVisible && 'opacity-0 pointer-events-none',
+        )}>
           {/* Decorative Element (Top) */}
           <div className="absolute top-0 inset-x-0 h-16 bg-gradient-to-b from-purple-50/50 dark:from-purple-900/10 to-transparent pointer-events-none" />
           <div className="absolute top-3 inset-x-0 flex flex-col items-center justify-center gap-1 opacity-10 pointer-events-none">
@@ -1119,7 +1130,10 @@ export function Roundtable({
         </div>
 
         {/* Right: Participants area */}
-        <div className="w-[140px] shrink-0 flex flex-col py-3 border-l border-gray-100/50 dark:border-gray-700/50 bg-gray-50/30 dark:bg-gray-900/30 overflow-visible">
+        <div className={cn(
+          'w-[140px] shrink-0 flex flex-col py-3 border-l border-gray-100/50 dark:border-gray-700/50 bg-gray-50/30 dark:bg-gray-900/30 overflow-visible transition-opacity duration-300',
+          isPresenting && !controlsVisible && 'opacity-0 pointer-events-none',
+        )}>
           {/* Companion agent avatars — horizontal row, scrollable on overflow, arrows on hover */}
           <div className="flex-none relative group/scroll">
             {/* Left arrow */}

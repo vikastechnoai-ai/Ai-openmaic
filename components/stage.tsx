@@ -910,7 +910,6 @@ export function Stage({
               'transition-opacity duration-300',
               !isPresenting && 'shrink-0',
               isPresenting && 'absolute inset-x-0 bottom-0 z-20',
-              isPresenting && !controlsVisible && 'opacity-0 pointer-events-none',
             )}
           >
             <Roundtable
@@ -1005,6 +1004,7 @@ export function Stage({
               onNextSlide={handleNextScene}
               onWhiteboardClose={handleWhiteboardToggle}
               isPresenting={isPresenting}
+              controlsVisible={controlsVisible}
               onTogglePresentation={togglePresentation}
               onPresentationInteractionChange={setIsPresentationInteractionActive}
             />
